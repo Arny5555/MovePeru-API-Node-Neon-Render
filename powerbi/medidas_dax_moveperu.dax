@@ -1,0 +1,47 @@
+// ============================================================================
+// MovePerú S.A.C. — Caso 13 (Huancayo) · Medidas DAX Verificadas a Mano
+// Modelo Semántico Estrella: fact_viaje, fact_liquidaciones,
+// dim_conductor, dim_zona_huancayo, dim_fecha, pronostico_ml
+// ============================================================================
+
+// 1. Recaudación Bruta Total (100%)
+Recaudacion Bruta =
+SUM(fact_viaje[tarifa_bruta])
+
+// 2. Comisión MovePerú (20% · RN-03)
+Comision MovePeru 20% =
+SUM(fact_viaje[comision_moveperu_20])
+
+// 3. Neto Liquidado a Conductores (80% · RN-03)
+Neto Conductores 80% =
+SUM(fact_viaje[neto_conductor_80])
+
+// 4. Total de Viajes y Ticket Promedio
+Total Viajes =
+DISTINCTCOUNT(fact_viaje[id_viaje])
+
+Ticket Promedio =
+DIVIDE([Recaudacion Bruta], [Total Viajes], 0)
+
+// 5. Tasa de Viajes Completados (%)
+% Viajes Completados =
+DIVIDE(
+    CALCULATE([Total Viajes], fact_viaje[completado] = 1),
+    [Total Viajes],
+    0
+)
+
+// 6. Variación % vs Semana Anterior (DATEADD + DIVIDE · Verificado a mano)
+// Ejemplo de control: 287 vs 218 -> (287 - 218) / 218 = 31.7%
+Viajes Semana Anterior =
+CALCULATE(
+    [Total Viajes],
+    DATEADD(dim_fecha[fecha], -7, DAY)
+)
+
+Variacion % Semana =
+DIVIDE(
+    [Total Viajes] - [Viajes Semana Anterior],
+    [Viajes Semana Anterior],
+    0
+)

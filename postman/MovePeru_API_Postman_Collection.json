@@ -1,0 +1,162 @@
+{
+  "info": {
+    "name": "MovePerú API REST · Caso 13 (Huancayo)",
+    "description": "Colección de pruebas Postman para MovePerú (Node.js + Neon PostgreSQL + JWT en Render).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://moveperu-api-node.onrender.com/api" },
+    { "key": "jwtToken", "value": "" },
+    { "key": "ultimoViajeId", "value": "MV-88120" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check (Render + Neon)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('API y Neon activos', () => pm.expect(pm.response.json().ok).to.eql(true));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "2. Registro Pasajero (App Cliente)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Registro creado o existente (201/409)', () => pm.expect([201, 409]).to.include(pm.response.code));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombreCompleto\": \"Arny Saravia\",\n  \"username\": \"arny_demo\",\n  \"dni\": \"74355027\",\n  \"telefono\": \"+51 964 100 200\",\n  \"password\": \"1234\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "3. Login JWT Administrador",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login 200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('JWT emitido', () => pm.expect(json.token).to.be.a('string'));",
+              "pm.collectionVariables.set('jwtToken', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin01\",\n  \"password\": \"1234\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4. Crear Pedido / Solicitud de Viaje (RF-P01)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Viaje creado 201', () => pm.response.to.have.status(201));",
+              "const v = pm.response.json();",
+              "pm.collectionVariables.set('ultimoViajeId', v.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pasajero\": \"Lucía Mendoza\",\n  \"origen\": \"Plaza Constitución, Huancayo\",\n  \"destino\": \"UNCP El Tambo\",\n  \"tarifaEstimada\": 14.50,\n  \"metodoPago\": \"QR\",\n  \"tipoVehiculo\": \"Económico\"\n}"
+        },
+        "url": "{{baseUrl}}/viajes"
+      }
+    },
+    {
+      "name": "5. Cobrar con QR / Banco Andino + Regla RN-02",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Pago confirmado o requiere confirmación RN-02', () => pm.expect(pm.response.json()).to.have.property('ok'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idViaje\": \"{{ultimoViajeId}}\",\n  \"montoEstimado\": 14.50,\n  \"montoCobrado\": 14.50,\n  \"metodoPago\": \"QR\",\n  \"confirmadoPorPasajero\": true\n}"
+        },
+        "url": "{{baseUrl}}/banco-andino/cobrar"
+      }
+    },
+    {
+      "name": "6. Actualizar Estado del Viaje (Conductor)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"Completado\"\n}"
+        },
+        "url": "{{baseUrl}}/viajes/{{ultimoViajeId}}"
+      }
+    },
+    {
+      "name": "7. Resumen Protegido con JWT (Administrador)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Acceso autorizado con JWT', () => pm.response.to.have.status(200));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+        "url": "{{baseUrl}}/admin/resumen"
+      }
+    }
+  ]
+}

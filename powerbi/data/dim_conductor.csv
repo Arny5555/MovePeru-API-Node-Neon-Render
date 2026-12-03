@@ -1,0 +1,6 @@
+id_conductor,nombre,placa,modelo_vehiculo,zona_base,calificacion
+USR-CON-01,Carlos Quispe,W2B-451,Toyota Yaris 2022 · Gris Plata,El Tambo / UNCP,4.9
+USR-CON-02,Miguel Huamán,W3C-812,Hyundai Accent 2021 · Blanco,Huancayo Centro (Plaza Constitución),4.85
+USR-CON-03,Jorge Poma,W1F-209,Kia Soluto 2023 · Azul,Chilca (Av. 9 de Diciembre),4.92
+USR-CON-04,Elena Castro,W4A-990,Nissan Versa 2022 · Rojo,San Carlos (Parque Identidad),4.96
+USR-CON-05,Percy Vilcapoma,W5D-334,Suzuki Dzire 2021 · Plata,Pilcomayo (Sin rastreo GPS · RN-06),4.8

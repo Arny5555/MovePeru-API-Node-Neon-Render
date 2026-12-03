@@ -1,0 +1,24 @@
+# .aiexclude — Archivos que ningún agente de IA debe leer o exponer
+
+# Firma de las apps Android e iOS
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.mobileprovision
+
+# Rutas, variables de entorno y claves locales
+local.properties
+.env
+.env.*
+secrets.properties
+
+# Credenciales de servicios en la nube
+google-services.json
+GoogleService-Info.plist
+
+# Builds firmados y binarios generados
+app/release/
+*/build/
+move_peru_flutter/build/
+node_modules/
